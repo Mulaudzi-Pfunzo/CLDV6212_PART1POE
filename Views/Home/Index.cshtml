@@ -1,0 +1,116 @@
+﻿@model ABCRetailers.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<div class="p-5 mb-5 text-center bg-white rounded shadow-sm">
+    <h1 class="display-4 fw-bold text-primary mb-3">
+        <i class="fas fa-store"></i> Welcome to ABC Retailers
+    </h1>
+    <p class="lead text-dark mb-0">
+        Discover quality products, manage your customers, and track every order — all in one place.
+    </p>
+    <p class="text-muted">Your one-stop hub for modern retail management.</p>
+</div>
+
+<!-- Quick Action Tiles -->
+<div class="row g-4 mb-5 text-center">
+    <div class="col-md-3">
+        <a asp-controller="Customer" asp-action="Index" class="card shadow-sm border-0 h-100 hover-scale text-decoration-none text-dark">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-success mb-3"></i>
+                <h5 class="fw-bold">Customers</h5>
+                <p class="text-muted small">Track loyal shoppers with ease</p>
+                <span class="badge bg-success">@Model.CustomerCount total</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Product" asp-action="Index" class="card shadow-sm border-0 h-100 hover-scale text-decoration-none text-dark">
+            <div class="card-body">
+                <i class="fas fa-box fa-3x text-warning mb-3"></i>
+                <h5 class="fw-bold">Products</h5>
+                <p class="text-muted small">Manage and showcase inventory</p>
+                <span class="badge bg-warning text-dark">@Model.ProductCount total</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Order" asp-action="Index" class="card shadow-sm border-0 h-100 hover-scale text-decoration-none text-dark">
+            <div class="card-body">
+                <i class="fas fa-shopping-cart fa-3x text-danger mb-3"></i>
+                <h5 class="fw-bold">Orders</h5>
+                <p class="text-muted small">Simplify every transaction</p>
+                <span class="badge bg-danger">@Model.OrderCount total</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Upload" asp-action="Index" class="card shadow-sm border-0 h-100 hover-scale text-decoration-none text-dark">
+            <div class="card-body">
+                <i class="fas fa-upload fa-3x text-info mb-3"></i>
+                <h5 class="fw-bold">Upload Files</h5>
+                <p class="text-muted small">Secure proof & payment uploads</p>
+                <span class="badge bg-info text-dark">Payment proofs</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Storage Initialization -->
+@if (Model.CustomerCount == 0 && Model.ProductCount == 0 && Model.OrderCount == 0)
+{
+    <div class="alert alert-warning shadow-sm">
+        <h5><i class="fas fa-exclamation-triangle"></i> First Time Setup</h5>
+        <p>It looks like this is your first time running the app. Click below to initialize Azure Storage.</p>
+        <form asp-action="InitializeStorage" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-cog"></i> Initialize Azure Storage
+            </button>
+        </form>
+    </div>
+}
+
+<!-- Featured Products -->
+<div class="mt-5">
+    <h2 class="fw-bold mb-4 text-primary">
+        <i class="fas fa-star text-warning"></i> Featured Products
+    </h2>
+
+    @if (Model.FeaturedProducts.Any())
+    {
+        <div class="row">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm hover-scale">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" class="card-img-top rounded-top" alt="@product.ProductName" style="height:180px;object-fit:cover;">
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center rounded-top" style="height:180px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        }
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold">@product.ProductName</h6>
+                            <p class="text-muted small">@(product.Description.Length > 50 ? product.Description.Substring(0, 50) + "..." : product.Description)</p>
+                            <p class="fw-bold text-success">@product.Price.ToString("C")</p>
+                            <small class="text-muted">Stock: @product.StockAvailable</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info shadow-sm">
+            <i class="fas fa-info-circle"></i> No products yet.
+            <a asp-controller="Product" asp-action="Create" class="alert-link">Add your first product</a> today 🚀
+        </div>
+    }
+</div>
